@@ -12,7 +12,6 @@
 		zephyr,bt-hci = &bt_hci_controller;          /* in zephyr/dts/arm/nordic/nrf52840.dtsi:14 */
 		zephyr,entropy = &rng;                       /* in zephyr/dts/arm/nordic/nrf52840.dtsi:15 */
 		zephyr,flash-controller = &flash_controller; /* in zephyr/dts/arm/nordic/nrf52840.dtsi:16 */
-		zephyr,shell-uart = &uart0;                  /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:10 */
 		zephyr,uart-mcumgr = &uart0;                 /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:11 */
 		zephyr,bt-mon-uart = &uart0;                 /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:12 */
 		zephyr,bt-c2h-uart = &uart0;                 /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:13 */
@@ -20,7 +19,8 @@
 		zephyr,flash = &flash0;                      /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:15 */
 		zephyr,code-partition = &code_partition;     /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:16 */
 		zephyr,ieee802154 = &ieee802154;             /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:17 */
-		zephyr,console = &cdc_acm_uart0;             /* in ../hal-bsp-demo/boards/arduino_nano_33_ble_nrf52840_sense.overlay:8 */
+		zephyr,console = &uart0;                     /* in ../hal-bsp-demo/build/zephyr/boards/arduino_nano_33_ble_nrf52840_sense.overlay:3 */
+		zephyr,shell-uart = &uart0;                  /* in ../hal-bsp-demo/build/zephyr/boards/arduino_nano_33_ble_nrf52840_sense.overlay:4 */
 	};
 
 	/* node '/aliases' defined in zephyr/dts/common/skeleton.dtsi:15 */
@@ -42,8 +42,8 @@
 		watchdog0 = &wdt0;              /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:114 */
 		accel0 = &lsm9ds1;              /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:115 */
 		dmic0 = &dmic_dev;              /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble_nrf52840_sense.dts:17 */
-		imu0 = &lsm9ds1;                /* in ../hal-bsp-demo/boards/arduino_nano_33_ble_nrf52840_sense.overlay:3 */
-		temp0 = &hts221;                /* in ../hal-bsp-demo/boards/arduino_nano_33_ble_nrf52840_sense.overlay:4 */
+		imu0 = &lsm9ds1;                /* in ../hal-bsp-demo/build/zephyr/boards/arduino_nano_33_ble_nrf52840_sense.overlay:8 */
+		temp0 = &hts221;                /* in ../hal-bsp-demo/build/zephyr/boards/arduino_nano_33_ble_nrf52840_sense.overlay:9 */
 	};
 
 	/* node '/soc' defined in zephyr/dts/arm/armv7-m.dtsi:6 */
@@ -194,12 +194,12 @@
 			interrupts = < 0x2 0x1 >;       /* in zephyr/dts/arm/nordic/nrf52840.dtsi:149 */
 			current-speed-is-enum;          /* in zephyr/dts/arm/nordic/nrf52840.dtsi:150 */
 			compatible = "nordic,nrf-uart"; /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:159 */
-			current-speed = < 0x1c200 >;    /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:160 */
 			pinctrl-0 = < &uart0_default >; /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:161 */
 			pinctrl-1 = < &uart0_sleep >;   /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:162 */
 			pinctrl-names = "default",
 			                "sleep";        /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:163 */
-			status = "okay";                /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:164 */
+			status = "okay";                /* in ../hal-bsp-demo/build/zephyr/boards/arduino_nano_33_ble_nrf52840_sense.overlay:14 */
+			current-speed = < 0x1c200 >;    /* in ../hal-bsp-demo/build/zephyr/boards/arduino_nano_33_ble_nrf52840_sense.overlay:15 */
 		};
 
 		/* node '/soc/i2c@40003000' defined in zephyr/dts/arm/nordic/nrf52840.dtsi:154 */
@@ -687,11 +687,6 @@
 			num-isoout-endpoints = < 0x1 >; /* in zephyr/dts/arm/nordic/nrf52840.dtsi:532 */
 			compatible = "nordic,nrf-usbd"; /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:241 */
 			status = "okay";                /* in zephyr/boards/arduino/nano_33_ble/arduino_nano_33_ble-common.dtsi:242 */
-
-			/* node '/soc/usbd@40027000/cdc_acm_uart0' defined in ../hal-bsp-demo/boards/arduino_nano_33_ble_nrf52840_sense.overlay:13 */
-			cdc_acm_uart0: cdc_acm_uart0 {
-				compatible = "zephyr,cdc-acm-uart"; /* in ../hal-bsp-demo/boards/arduino_nano_33_ble_nrf52840_sense.overlay:14 */
-			};
 		};
 
 		/* node '/soc/uart@40028000' defined in zephyr/dts/arm/nordic/nrf52840.dtsi:536 */

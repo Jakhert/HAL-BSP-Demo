@@ -1,0 +1,14 @@
+using sysbus
+mach create "nano33ble_rev1"
+
+machine LoadPlatformDescription @platforms/boards/arduino_nano_33_ble_sense.repl
+sysbus LoadELF @prebuilt/firmware_rev1.elf
+
+emulation CreateServerSocketTerminal 3456 "uart_term" false
+connector Connect sysbus.uart0 uart_term
+
+# Podpięcie sinusoidy RESD do czujników I2C (Rev. 1):
+sysbus.twim1.lsm9ds1 FeedSamplesFromRESD @prebuilt/sensors_sine.resd
+sysbus.twim1.hts221 FeedSamplesFromRESD @prebuilt/sensors_sine.resd
+
+start
