@@ -1,0 +1,7 @@
+using "platforms/boards/arduino_nano_33_ble.repl"
+
+uart0:
+    easyDMA: false
+
+lsm9ds1_imu_rev1: Sensors.LSM9DS1_IMU @ twi1 0x6b
+lsm9ds1_mag_rev1: Sensors.LSM9DS1_Magnetic @ twi1 0x1e
