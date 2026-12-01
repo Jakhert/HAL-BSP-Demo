@@ -1,4 +1,4 @@
-## Jak uruchomić demo (krok po kroku)
+## Jak uruchomić demo (krok po kroku — Linux)
 
 Repozytorium zawiera gotowe, skompilowane obrazy binarne w katalogu `prebuilt/`, dzięki czemu prezentację można uruchomić bez konieczności instalacji pełnego środowiska budowania Zephyr SDK.
 
@@ -8,7 +8,12 @@ Repozytorium zawiera gotowe, skompilowane obrazy binarne w katalogu `prebuilt/`,
   pip install pyserial matplotlib
   ```
 * **Renode** (zalecana wersja `1.17.1` lub nowsza) dodany do zmiennej środowiskowej `PATH` (lub uruchamiany z katalogu instalacji).
-* *(Opcjonalnie)* Fizyczna płytka **Arduino Nano 33 BLE Sense Rev. 2** oraz kabel USB do demonstracji przełączenia na rzeczywisty sprzęt.
+* *(Opcjonalnie)* Fizyczna płytka **Arduino Nano 33 BLE Sense Rev. 2**, kabel USB oraz narzędzie `bossac` (`sudo apt install bossa-cli` lub z pakietu Zephyr SDK / Arduino CLI).
+* **Uprawnienia do portów szeregowych (jednorazowo):** Użytkownik powinien należeć do grupy `dialout`, aby otwierać urządzenia `/dev/ttyACM*` bez użycia `sudo`:
+  ```bash
+  sudo usermod -aG dialout $USER
+  ```
+  *(Po dodaniu do grupy wymagane jest ponowne zalogowanie do sesji).*
 
 ---
 
@@ -19,7 +24,7 @@ Repozytorium zawiera gotowe, skompilowane obrazy binarne w katalogu `prebuilt/`,
    ```bash
    renode prebuilt/run_rev1.resc
    ```
-   *(Jeśli `renode` nie jest w zmiennej `PATH`, wywołaj plik wykonywalny z katalogu instalacji, podając jako argument `prebuilt/run_rev1.resc`).*
+   *(Jeśli `renode` nie znajduje się w zmiennej `PATH`, wywołaj plik wykonywalny z katalogu instalacji, podając jako argument `prebuilt/run_rev1.resc`).*
 
 ---
 
@@ -27,9 +32,8 @@ Repozytorium zawiera gotowe, skompilowane obrazy binarne w katalogu `prebuilt/`,
 
 1. W drugim oknie terminala (w katalogu głównym repozytorium) uruchom aplikację odbierającą ramki JSON i kreślącą wykresy na żywo:
    ```bash
-   python pc_dashboard/telemetry_ui.py
+   python3 pc_dashboard/telemetry_ui.py
    ```
-   *(W systemie Windows można użyć również polecenia `py pc_dashboard/telemetry_ui.py`).*
 2. Dashboard automatycznie połączy się z symulatorem przez gniazdo `TCP:3456`. W lewym górnym rogu okna pojawi się status **`[RENODE SIM]`**, a na wykresie zaczną płynąć syntetyczne przebiegi sinusoidalne.
 
 ---
@@ -37,14 +41,14 @@ Repozytorium zawiera gotowe, skompilowane obrazy binarne w katalogu `prebuilt/`,
 ### Krok 3: Przełączenie na fizyczną płytkę Rev. 2 (Hot-Swap)
 
 1. Podłącz płytkę **Arduino Nano 33 BLE Sense Rev. 2** do komputera kablem USB (pozostawiając uruchomiony wykres oraz Renode).
-2. *(Opcjonalnie — wgranie wsadu na żywo)* Jeśli płytka nie ma jeszcze wgranego obrazu `prebuilt/firmware_rev2.bin`, przełącz ją w tryb bootloadera (otwarcie i zamknięcie portu COM z prędkością `1200 bps` lub dwukrotne naciśnięcie przycisku `RESET` na płytce) i wgraj binarkę przy pomocy dołączonego narzędzia `bossac`:
-   ```powershell
-   $cur = (Get-CimInstance Win32_SerialPort | Where-Object { $_.PNPDeviceID -match "2FE3|2341" } | Select-Object -First 1 -ExpandProperty DeviceID)
-   $p = New-Object System.IO.Ports.SerialPort $cur, 1200; $p.Open(); $p.Close(); Start-Sleep -Seconds 2
-   $boot = (Get-CimInstance Win32_SerialPort | Where-Object { $_.PNPDeviceID -match "2341" } | Select-Object -First 1 -ExpandProperty DeviceID)
-   .\tools\bossac.exe -d --port=$boot -U -i -e -w -v prebuilt\firmware_rev2.bin -R
+2. *(Opcjonalnie — wgranie wsadu na żywo)* Jeśli płytka nie ma jeszcze wgranego obrazu `prebuilt/firmware_rev2.bin`, przełącz ją w tryb bootloadera (impuls `1200 baud` przez `stty` lub dwukrotne szybkie naciśnięcie przycisku `RESET` na płytce) i wgraj binarkę za pomocą `bossac`:
+   ```bash
+   PORT=$(ls /dev/ttyACM* 2>/dev/null | head -n 1)
+   stty -F "$PORT" 1200 && sleep 2
+   BOOT_PORT=$(ls /dev/ttyACM* 2>/dev/null | head -n 1)
+   bossac -d --port="$(basename "$BOOT_PORT")" -U -i -e -w -v prebuilt/firmware_rev2.bin -R
    ```
-3. Po uruchomieniu firmware'u dashboard **automatycznie wykryje wirtualny port USB CDC (`VID_2FE3`)** i przełączy źródło danych z `[RENODE SIM]` na **`[USB HW: COMx]`**.
+3. Po uruchomieniu firmware'u dashboard **automatycznie wykryje wirtualny port USB CDC (`/dev/ttyACM*`)** i przełączy źródło danych z `[RENODE SIM]` na **`[USB HW: /dev/ttyACMx]`**.
 4. Na wykresie pojawią się rzeczywiste odczyty z czujników **Bosch BMI270** (przyspieszenie ziemskie `Accel Z ≈ 9.81 m/s^2` w spoczynku) oraz **Renesas HS3003** (temperatura otoczenia). Przechylenie płytki o ponad ~45° zapali wbudowaną diodę LED i aktywuje status **`ALARM PRZECHYLU!`**.
 ## Dowód izolacji sprzętu (Device Tree Diff: Rev. 1 vs Rev. 2)
 
