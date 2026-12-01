@@ -21,4 +21,35 @@ Poniższe porównanie scalonych drzew urządzeń (`zephyr.dts`) wygenerowanych p
 | Alias w kodzie C (`main.c`) | Arduino Nano 33 BLE Sense **Rev. 1** | Arduino Nano 33 BLE Sense **Rev. 2** |
 | :--- | :--- | :--- |
 | `DT_ALIAS(imu0)` | STMicroelectronics **LSM9DS1** (I2C `0x6B`) | Bosch **BMI270** (I2C `0x68`) |
-| `DT_ALIAS(temp0)` | STMicroelectronics **HTS221** (I2C `0x5F`) | Renesas **HS3003** (I2C `0x44`) |
+| `DT_ALIAS(temp0)` | STMicroelectronics **HTS221** (I2C `0x5F`) | Renesas **HS3003** (I2C `0x44`) 
+
+--- a/devicetree_rev1.dts
++++ b/devicetree_rev2.dts
+@@ chosen {
+-       zephyr,console = &uart0;
++       zephyr,console = &cdc_acm_uart0;
+ };
+ 
+@@ aliases {
+-       accel0 = &lsm9ds1;
+-       imu0 = &lsm9ds1;
+-       temp0 = &hts221;
++       accel0 = &bmi270;
++       imu0 = &bmi270;
++       temp0 = &hs3003;
+ };
+ 
+@@ &i2c1 {
+-       lsm9ds1_mag@1e { compatible = "st,lsm9ds1_mag"; reg = <0x1e>; };
+-       lsm9ds1@6b     { compatible = "st,lsm9ds1";     reg = <0x6b>; };
+-       hts221@5f      { compatible = "st,hts221";      reg = <0x5f>; };
++       bmm150@10      { compatible = "bosch,bmm150";   reg = <0x10>; };
++       bmi270@68      { compatible = "bosch,bmi270";   reg = <0x68>; };
++       hts3003@44     { compatible = "renesas,hs300x"; reg = <0x44>; };
+ };
+ 
+@@ &zephyr_udc0 {
++       cdc_acm_uart0: cdc_acm_uart0 {
++               compatible = "zephyr,cdc-acm-uart";
++       };
+ };
