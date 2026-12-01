@@ -1,0 +1,20 @@
+# Zephyr RTOS build artifacts
+build/
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Renode logs & temporary files
+*.log
+*.save
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
