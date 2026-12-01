@@ -29,11 +29,13 @@ az_data = deque([9.81] * history_len, maxlen=history_len)
 fig, ax = plt.subplots(figsize=(10, 5.5))
 fig.canvas.manager.set_window_title("HAL / BSP Live Telemetry Dashboard (Hot-Swap)")
 
-line_x, = ax.plot(ax_data, label="Accel X [m/s²]", color="#0284C7", linewidth=2)
-line_y, = ax.plot(ay_data, label="Accel Y [m/s²]", color="#0D9488", linewidth=2)
-line_z, = ax.plot(az_data, label="Accel Z [m/s²]", color="#D97706", linewidth=2)
+line_x, = ax.plot(ax_data, label="Accel X [m/s^2]", color="#0284C7", linewidth=2)
+line_y, = ax.plot(ay_data, label="Accel Y [m/s^2]", color="#0D9488", linewidth=2)
+line_z, = ax.plot(az_data, label="Accel Z [m/s^2]", color="#D97706", linewidth=2)
 
 ax.set_ylim(-15, 15)
+ax.set_ylabel("Przyspieszenie [m/s^2]", fontsize=10, fontweight="bold")
+ax.set_xlabel("Ostatnie 60 probek (czas)", fontsize=10)
 ax.grid(True, linestyle="--", alpha=0.5)
 ax.legend(loc="upper right")
 
@@ -58,7 +60,7 @@ def find_arduino_port():
         desc = (p.description or "").lower()
         hwid = (p.hwid or "").lower()
         # Arduino Nano 33 BLE (VID 2341) lub ogolne urzadzenie USB CDC
-        if "2341" in hwid or "arduino" in desc or "usb serial" in desc or "urządzenie szeregowe usb" in desc:
+        if "2341" in hwid or "2fe3" in hwid or "arduino" in desc or "usb serial" in desc or "urzadzenie szeregowe usb" in desc:
             return p.device
     return None
 
@@ -89,7 +91,7 @@ def apply_telemetry(data, source_tag):
     status = "ALARM PRZECHYLU!" if data.get("alarm") else "OK"
     info_text.set_text(
         f"[{source_tag}] Board: {data.get('board')}\n"
-        f"BSP IMU: {data.get('imu_driver')} | Temp: {data.get('temp_driver')} ({data.get('temp')}°C) | Status: {status}"
+        f"BSP IMU: {data.get('imu_driver')} | Temp: {data.get('temp_driver')} ({data.get('temp')} C) | Status: {status}"
     )
 
 def parse_json_line(raw, source_tag):
@@ -112,6 +114,7 @@ def update(frame):
         if port:
             try:
                 ser = serial.Serial(port, 115200, timeout=0.05)
+                ser.dtr = True
                 close_socket()  # Przelaczamy z Renode na fizyczna plytke
             except Exception:
                 ser = None
@@ -126,7 +129,7 @@ def update(frame):
             line_z.set_ydata(az_data)
             return line_x, line_y, line_z, info_text
         except Exception:
-            # Odłączono kabel USB -> wracamy do Renode/Demo
+            # Odlaczono kabel USB -> wracamy do Renode/Demo
             close_serial()
 
     # 2. PRIORYTET 2: Symulator Renode (TCP localhost:3456)
