@@ -23,6 +23,12 @@ Poniższe porównanie scalonych drzew urządzeń (`zephyr.dts`) wygenerowanych p
 | `DT_ALIAS(imu0)` | STMicroelectronics **LSM9DS1** (I2C `0x6B`) | Bosch **BMI270** (I2C `0x68`) |
 | `DT_ALIAS(temp0)` | STMicroelectronics **HTS221** (I2C `0x5F`) | Renesas **HS3003** (I2C `0x44`) 
 
+
+### Różnice w warstwie BSP (Device Tree): Rev. 1 vs Rev. 2
+
+Poniższy diff wygenerowanych drzew urządzeń (`zephyr.dts`) pokazuje, jak warstwa **BSP** izoluje kod aplikacji (`src/main.c`) od zmian sprzętowych między rewizjami płytki **Arduino Nano 33 BLE Sense**. Aplikacja nie wymaga żadnej modyfikacji w kodzie źródłowym — odwołuje się wyłącznie do abstrakcyjnych aliasów (`imu0`, `temp0`) oraz standardowego wyjścia konsoli.
+
+```diff
 --- a/devicetree_rev1.dts
 +++ b/devicetree_rev2.dts
 @@ chosen {
@@ -53,3 +59,7 @@ Poniższe porównanie scalonych drzew urządzeń (`zephyr.dts`) wygenerowanych p
 +               compatible = "zephyr,cdc-acm-uart";
 +       };
  };
+```
+
+* **Podmiana czujników I²C:** Układy STMicroelectronics (`lsm9ds1`, `hts221`) z Rev. 1 zostały zastąpione układami Bosch (`bmi270`, `bmm150`) oraz Renesas (`hs3003`) w Rev. 2 — jądro Zephyra automatycznie wiąże właściwe sterowniki na podstawie właściwości `compatible`.
+* **Przekierowanie konsoli (`zephyr,console`):** W emulacji Renode (Rev. 1) strumień JSON kierowany jest na sprzętowy `&uart0`, natomiast na fizycznej płytce (Rev. 2) na wirtualny port szeregowy USB (`&cdc_acm_uart0`).
